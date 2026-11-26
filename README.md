@@ -13,6 +13,8 @@ columns or at 80.
 `DESIGN.md` is the canonical visual guide both products follow; this package is
 its executable form.
 
+![The demo popup at 140x40, rendered from the real code](docs/gallery/demo-140x40.png)
+
 ## Install
 
 ```sh
