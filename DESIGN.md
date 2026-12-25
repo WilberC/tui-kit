@@ -100,6 +100,8 @@ whole frame on the panel tint (`frame.Shade(frame.Layout(f, rows...))`):
   that started it.
 - The tint covers the frame from border to border; a chip and a tinted row keep
   their own surface.
+- **Long gaps are no-break spaces.** The Windows console rewrites spaces as "erase
+  characters", and a terminal that erases without the tint shows holes in the panel.
 - The last state stays in the scrollback, frame and tint included.
 - A popup and a full-screen surface are never shaded: they already have their
   edges.
