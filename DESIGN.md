@@ -14,7 +14,7 @@ progress), and **the grid** (nothing wraps, nothing floats, no column drifts).
 ## 1. Palette
 
 Tokyo Night, roles only. No screen names a colour; a role is what a row asks for.
-Fifteen roles, and they are all of them.
+Sixteen roles, and they are all of them.
 
 | Role | Value | Means | Never |
 | --- | --- | --- | --- |
@@ -33,6 +33,7 @@ Fifteen roles, and they are all of them.
 | chip on selection | `#3d59a1` | The slab of a token sitting on the tint: one step brighter. | Reused off the tint. |
 | muted on selection | `#737aa2` | Muted facts on the tint. | Used off the tint. |
 | guide on selection | `#5f6b96` | The tree guide on the tint. | Used off the tint. |
+| panel bg | `#12131a` | The surface of a shaded panel: one step darker than the terminal. | Used in a popup or a full-screen surface, which already own their window. |
 
 The three accents carry the interface (accent, gold, teal); green means live, red
 means failure; everything explanatory recedes to muted. A screen that needs a
@@ -88,6 +89,22 @@ Rules of the anatomy:
 - **The footer is two lines, never three**: the detail line (what is selected) and
   the hint bar (what the keys do). A status message rides the detail line at the
   right edge; it never adds a row.
+
+### The shaded panel
+
+A command that draws **inline**, among the shell's own lines, has no window of its
+own: without a surface it reads as more output under the prompt. It renders as a
+whole frame on the panel tint (`frame.Shade(frame.Layout(f, rows...))`):
+
+- **One blank, unpainted line above the frame**, so it never touches the command
+  that started it.
+- The tint covers the frame from border to border; a chip and a tinted row keep
+  their own surface.
+- The last state stays in the scrollback, frame and tint included.
+- A popup and a full-screen surface are never shaded: they already have their
+  edges.
+- On a system theme the tint is a step toward black; on a terminal that is already
+  black it is a step toward the text. An empty `panel` role draws no tint.
 
 ## 3. Chips
 
@@ -727,7 +744,7 @@ background run instead of two. Every cell, every glyph and every role is identic
 
 The palette §1 documents is the built-in theme, `theme.TokyoNight()`, and the
 only theme the kit renders with until a program installs another one. A theme
-is one resolution of the fifteen roles; each role is a `#rgb`/`#rrggbb` hex, a
+is one resolution of the sixteen roles; each role is a `#rgb`/`#rrggbb` hex, a
 256-colour index written as a decimal string, or the empty string — the empty
 role is the terminal's own default, and renders no colour escape at all.
 
@@ -746,7 +763,7 @@ role is the terminal's own default, and renders no colour escape at all.
   the text is the terminal's foreground once it clears the 4.5:1 contrast
   gate against its own background; and every surface role — muted, guide,
   border, chip, selection, hover and their on-tint lifts — is a mix of the
-  background toward the text or the accent, in the same proportions the
+  background toward the text or the accent (the panel, toward black), in the same proportions the
   built-in palette sits at. A Tokyo Night terminal generating its own theme
   lands within twenty channel steps of the §1 table, which the golden test
   pins; the teal it wears is the terminal's own cyan, not `#73daca`. A half

@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-// Theme is one resolution of the palette: a name and the fifteen roles every
+// Theme is one resolution of the palette: a name and the sixteen roles every
 // surface paints with. The built-in resolution is TokyoNight, the palette
 // DESIGN.md §1 documents; Use installs another one, a system theme generated
 // from the terminal's own colours or a custom one loaded from a file, and
@@ -51,6 +51,8 @@ type Theme struct {
 	MutedOnSelection lipgloss.Color
 	// GuideOnSelection lifts the guide role so a tree guide stays readable.
 	GuideOnSelection lipgloss.Color
+	// Panel is the surface of a shaded panel, one step darker than the terminal.
+	Panel lipgloss.Color
 }
 
 // TokyoNight is the built-in theme: the approved palette the kit ships with,
@@ -74,6 +76,7 @@ func TokyoNight() Theme {
 		ChipOnSelection:  ColorChipOnSelection,
 		MutedOnSelection: ColorMutedOnSelection,
 		GuideOnSelection: ColorGuideOnSelection,
+		Panel:            ColorPanel,
 	}
 }
 
@@ -169,6 +172,8 @@ func rebuild() {
 	ChipGreen = chipSurface(active.Chip, active.Green)
 	ChipRed = chipSurface(active.Chip, active.Red)
 
+	PanelBG = lipgloss.NewStyle().Background(active.Panel)
+
 	HoverBG = lipgloss.NewStyle().Background(active.Hover)
 	TextOnHover = HoverBG.Foreground(active.Text).Bold(true)
 	MutedOnHover = HoverBG.Foreground(active.Muted)
@@ -194,6 +199,7 @@ func (t Theme) validate() error {
 		"chip on tint":      t.ChipOnSelection,
 		"muted on tint":     t.MutedOnSelection,
 		"the guide on tint": t.GuideOnSelection,
+		"panel":             t.Panel,
 	} {
 		if !validColor(c) {
 			return fmt.Errorf("the %s role is %q: a role is a #rgb or #rrggbb hex, a 0-255 index, or empty for the terminal's own default", name, string(c))

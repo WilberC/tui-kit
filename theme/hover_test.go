@@ -72,7 +72,7 @@ func TestOnHoverKeepsTheRoleAndAddsTheFaintTint(t *testing.T) {
 // on the tint is the border's blue — so the list is by role, not by value.
 func TestPaletteHoldsEveryRole(t *testing.T) {
 	palette := theme.Palette()
-	if got, want := len(palette), 15; got != want {
+	if got, want := len(palette), 16; got != want {
 		t.Fatalf("theme.Palette holds %d colours, want the %d roles DESIGN.md lists", got, want)
 	}
 	seen := map[string]bool{}
@@ -92,7 +92,7 @@ func TestPaletteHoldsEveryRole(t *testing.T) {
 		{"teal", theme.ColorTeal}, {"green", theme.ColorGreen}, {"red", theme.ColorRed},
 		{"chip", theme.ColorChip}, {"selection", theme.ColorSelection}, {"hover", theme.ColorHover},
 		{"chip on selection", theme.ColorChipOnSelection}, {"muted on selection", theme.ColorMutedOnSelection},
-		{"guide on selection", theme.ColorGuideOnSelection},
+		{"guide on selection", theme.ColorGuideOnSelection}, {"panel", theme.ColorPanel},
 	} {
 		if !seen[string(role.value)] {
 			t.Fatalf("theme.Palette is missing the %s role (%s)", role.name, role.value)

@@ -47,6 +47,9 @@ const (
 	// ColorGuideOnSelection lifts the guide role so a tree guide stays readable
 	// on the tint without competing with the row's facts.
 	ColorGuideOnSelection lipgloss.Color = "#5f6b96"
+	// ColorPanel is the surface of a shaded panel: one step darker than the
+	// terminal, so an inline surface stands apart from the shell around it.
+	ColorPanel lipgloss.Color = "#12131a"
 )
 
 // Palette is every role colour in one slice, for a tool that must reproduce the
@@ -57,7 +60,7 @@ func Palette() []lipgloss.Color {
 		ColorText, ColorMuted, ColorGuide, ColorBorder, ColorAccent,
 		ColorGold, ColorTeal, ColorGreen, ColorRed, ColorChip,
 		ColorSelection, ColorHover, ColorChipOnSelection,
-		ColorMutedOnSelection, ColorGuideOnSelection,
+		ColorMutedOnSelection, ColorGuideOnSelection, ColorPanel,
 	}
 }
 
@@ -135,6 +138,9 @@ var (
 func OnSelection(role lipgloss.Style) lipgloss.Style {
 	return role.Background(Active().Selection)
 }
+
+// PanelBG is the surface of a shaded panel. frame.Shade paints a block with it.
+var PanelBG lipgloss.Style
 
 // The hover surface. A hovered row is where the pointer is, not where the user
 // is: it wears the selection's composition in a fainter tint, so it reads as a

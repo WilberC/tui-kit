@@ -53,7 +53,7 @@ func LoadJSON(data []byte) (Theme, error) {
 	for key, raw := range file.Colors {
 		set, ok := roleByName[key]
 		if !ok {
-			return Theme{}, fmt.Errorf("unknown role %q: the palette names text, muted, guide, border, accent, gold, teal, green, red, chip, selection, hover, chipOnSelection, mutedOnSelection and guideOnSelection", key)
+			return Theme{}, fmt.Errorf("unknown role %q: the palette names text, muted, guide, border, accent, gold, teal, green, red, chip, selection, hover, chipOnSelection, mutedOnSelection, guideOnSelection and panel", key)
 		}
 		value, err := roleValue(raw)
 		if err != nil {
@@ -85,6 +85,7 @@ var roleByName = map[string]func(*Theme, lipgloss.Color){
 	"chipOnSelection":  func(t *Theme, c lipgloss.Color) { t.ChipOnSelection = c },
 	"mutedOnSelection": func(t *Theme, c lipgloss.Color) { t.MutedOnSelection = c },
 	"guideOnSelection": func(t *Theme, c lipgloss.Color) { t.GuideOnSelection = c },
+	"panel":            func(t *Theme, c lipgloss.Color) { t.Panel = c },
 }
 
 // roleValue accepts what Use accepts, plus an unquoted JSON number for an

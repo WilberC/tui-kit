@@ -86,6 +86,7 @@ func TestASystemThemeFromTokyoNightLandsNearTheBuiltIn(t *testing.T) {
 		"chip surface":      {string(them.Chip), "#2f3549"},
 		"selection tint":    {string(them.Selection), "#283457"},
 		"hover tint":        {string(them.Hover), "#21273f"},
+		"panel":             {string(them.Panel), "#12131a"},
 		"muted on tint":     {string(them.MutedOnSelection), "#737aa2"},
 		"the guide on tint": {string(them.GuideOnSelection), "#5f6b96"},
 	} {
@@ -154,5 +155,29 @@ func TestASystemThemeOnALightTerminalStaysLegible(t *testing.T) {
 	}
 	if got := string(them.Muted); channelDelta(got, p.FG) == 0 {
 		t.Fatalf("the muted role (%s) is the text role, want it receded toward the background", got)
+	}
+}
+
+// The panel is a step darker than any terminal it sits on; a terminal that is
+// already black has nothing darker, so there it is a step lighter. The text must
+// stay readable on it.
+func TestThePanelStepsAwayFromTheTerminal(t *testing.T) {
+	for bg, darker := range map[string]bool{"#1a1b26": true, "#282c34": true, "#ffffff": true, "#000000": false, "#0c0c0c": false} {
+		p := tokyoTerminal()
+		p.BG = bg
+		if bg == "#ffffff" {
+			p.FG = "#000000"
+		}
+		them := theme.System(p)
+		panel := string(them.Panel)
+		if channelDelta(panel, bg) < 5 {
+			t.Errorf("on %s the panel %s cannot be seen", bg, panel)
+		}
+		if got := hexInt(panel[1], panel[2]) < hexInt(bg[1], bg[2]); got != darker {
+			t.Errorf("on %s the panel is %s, darker = %v", bg, panel, got)
+		}
+		if channelDelta(panel, string(them.Text)) < 120 {
+			t.Errorf("on %s the text %s does not read on the panel %s", bg, them.Text, panel)
+		}
 	}
 }
