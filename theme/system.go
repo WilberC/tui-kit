@@ -73,7 +73,23 @@ func System(p query.Palette) Theme {
 	them.ChipOnSelection = them.Border
 	them.MutedOnSelection = lipgloss.Color(hexOf(mix(muted, text, 0.25)))
 	them.GuideOnSelection = lipgloss.Color(hexOf(mix(guide, text, 0.31)))
+	them.Panel = lipgloss.Color(hexOf(panelOn(bg, text)))
 	return them
+}
+
+// panelOn is the shaded panel's surface: the background a step toward black. A
+// light background needs a much smaller step, and one that is already black has
+// nothing darker, so it steps toward the text instead.
+func panelOn(bg, text rgb) rgb {
+	black, _ := parseHex("#000000")
+	switch l := luminance(bg); {
+	case l < 0.005:
+		return mix(bg, text, 0.06)
+	case l > 0.18:
+		return mix(bg, black, 0.08)
+	default:
+		return mix(bg, black, 0.32)
+	}
 }
 
 // usable mirrors the query's all-or-nothing rule: the derivation never works

@@ -152,7 +152,7 @@ go run ./examples/demo -w 80 -h 24 -at 30,12      # what one cell hits
 
 The palette is `theme.TokyoNight()`, the built-in theme, and the only one the
 kit renders with until a program installs another one. A theme is one
-resolution of the fifteen roles, each role a hex, a 256 index, or `""` — the
+resolution of the sixteen roles, each role a hex, a 256 index, or `""` — the
 terminal's own default.
 
 ```go
