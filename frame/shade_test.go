@@ -23,7 +23,7 @@ func TestShadePaintsEveryCellWithoutASurface(t *testing.T) {
 	f := frame.Frame{Title: theme.GoldBold.Render("product"), Width: 40}
 	plain := frame.Layout(f, f.Row(""), f.Row("bare "+theme.Muted.Render("muted")+" after"), f.Row(chip.Pair(theme.ChipText, "enter", "apply")))
 	shaded := frame.Shade(plain)
-	if text.Plain(shaded) != text.Plain(plain) {
+	if strings.ReplaceAll(text.Plain(shaded), "\u00a0", " ") != text.Plain(plain) {
 		t.Fatalf("the shade changed the words:\n%s", text.Plain(shaded))
 	}
 	tint := strings.SplitN(theme.PanelBG.Render("x"), "x", 2)[0]
@@ -80,5 +80,32 @@ func TestShadeWithoutATintIsTheBlock(t *testing.T) {
 	}
 	if got := frame.Shade("a\nb"); got != "a\nb" {
 		t.Fatalf("%q", got)
+	}
+}
+
+// The Windows console rewrites long spaces that end a run of one style as "erase
+// characters", and some terminals erase without the tint. No such run is left.
+func TestShadeLeavesNoGapToErase(t *testing.T) {
+	previous := lipgloss.ColorProfile()
+	lipgloss.SetColorProfile(termenv.TrueColor)
+	t.Cleanup(func() { lipgloss.SetColorProfile(previous) })
+
+	f := frame.Frame{Width: 60}
+	plain := frame.Layout(f, f.Row(""), f.Row("one two"), f.Row(text.Join(theme.Text.Render("name"), theme.Muted.Render("1 → 2"), f.ContentWidth())),
+		f.Row(theme.Muted.Render("padded          ")+theme.Gold.Render("x")))
+	shaded := frame.Shade(plain)
+	if long := strings.Repeat(" ", 8); strings.Contains(shaded, long+"\x1b") {
+		t.Fatalf("a gap can still be erased: %q", shaded)
+	}
+	if got := strings.ReplaceAll(text.Plain(shaded), "\u00a0", " "); got != text.Plain(plain) {
+		t.Fatalf("the shade changed the words:\n%s", got)
+	}
+	for _, line := range strings.Split(shaded, "\n") {
+		if text.Width(line) != 60 {
+			t.Fatalf("%d cells: %q", text.Width(line), line)
+		}
+	}
+	if !strings.Contains(text.Plain(shaded), "one two") {
+		t.Fatal("the spaces between words changed")
 	}
 }
